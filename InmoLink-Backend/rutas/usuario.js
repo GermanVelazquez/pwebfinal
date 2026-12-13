@@ -28,20 +28,4 @@ router.get(
   }
 );
 
-//  Obtener usuario logueado
-router.get("/user", (req, res) => {
-  if (!req.user) return res.json({ logged: false });
-
-  return res.json({
-    logged: true,
-    user: req.user,
-  });
-});
-
-//  Logout
-router.get("/logout", (req, res) => {
-  req.logout(() => {});
-  res.redirect("http://localhost:5173/login");
-});
-
 export default router;

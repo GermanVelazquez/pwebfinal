@@ -4,7 +4,6 @@ export const Emergente = ({
   onClose, 
   onConfirm, 
   mensaje,
-  onClink2,
   tipo = 'confirmacion',
   cargando = false,
   esUsuarioGoogle = false 
@@ -61,7 +60,6 @@ export const Emergente = ({
           </button>
           <button
             onClick={handleConfirm}
-            onClick2={onClink2}
             disabled={isDisabled}
             className={`px-8 py-3 text-white rounded-xl font-semibold transition-all 
                         ${isDisabled 

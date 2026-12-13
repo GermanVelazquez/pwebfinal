@@ -47,17 +47,4 @@ const filtrarProperties = async (req, res) => {
   }
 };
 
-// ESTA ES LA FUNCIÓN QUE NECESITAS PARA EL DETALLE
-const obtenerPropiedad = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const propiedad = await Property.findById(id).populate('propietarioId', 'nombre email');
-    if (!propiedad) return res.status(404).json({ success: false, msg: "Propiedad no encontrada" });
-    res.json(propiedad);
-  } catch (error) {
-    console.error("Error al obtener propiedad:", error);
-    res.status(500).json({ success: false, msg: "Error del servidor" });
-  }
-};
-
-export { filtrarProperties, obtenerPropiedad };
+export { filtrarProperties };
