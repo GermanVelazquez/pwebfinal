@@ -34,7 +34,9 @@ export const getMyReservations = async () => {
         });
 
         if (!response.ok) {
-            throw new Error('Error al obtener reservas');
+            const error = new Error('Error al obtener reservas');
+            error.status = response.status;
+            throw error;
         }
 
         return await response.json();

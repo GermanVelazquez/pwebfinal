@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../componentes/compartidos/Navbar';
+import { getMyReservations } from '../servicios/reservation.service';
 
 function ReservaPage() {
   const navigate = useNavigate();
@@ -13,39 +14,10 @@ function ReservaPage() {
   useEffect(() => {
     const fetchReservas = async () => {
       try {
-        // A. Obtener token (Asumimos que lo guardaste como 'token' al hacer login)
-        const token = localStorage.getItem('token');
-        
-        if (!token) {
-           navigate('/login'); // Si no hay login, mandar afuera
-           return;
-        }
+        // La cookie de sesión identifica al usuario (login con email o con Google)
+        const todasLasReservas = await getMyReservations();
 
-        // B. Petición con FETCH
-        // Ajusta el puerto (4000, 3000, 8080) según tu backend
-        const response = await fetch('http://localhost:4000/reservation', {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}` // Importante: Enviar el token
-          }
-        });
-
-        // C. Validación Manual (Fetch no lanza error en 404 o 500, hay que revisar .ok)
-        if (!response.ok) {
-            // Si el token expiró o hay error, lanzamos una excepción
-            if (response.status === 401 || response.status === 403) {
-                localStorage.removeItem('token'); // Limpiamos token viejo
-                navigate('/login');
-                return;
-            }
-            throw new Error('Error al obtener las reservas');
-        }
-
-        // D. Convertir a JSON
-        const todasLasReservas = await response.json();
-
-        // E. Lógica de separación (Activas vs Historial)
+        // Lógica de separación (Activas vs Historial)
         const hoy = new Date();
         const activas = [];
         const pasadas = [];
@@ -64,6 +36,11 @@ function ReservaPage() {
         setHistorial(pasadas);
 
       } catch (err) {
+        // Sesión vencida o inexistente
+        if (err.status === 401) {
+          navigate('/login');
+          return;
+        }
         console.error("Error:", err);
         setError("Hubo un problema cargando tus reservas.");
       } finally {
