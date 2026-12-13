@@ -91,7 +91,8 @@ Back (`rutas/reservation.routes.js`): `authRequired` → **`verificarFechas`** �
 busca una reserva *pendiente o activa* de esa propiedad cuyas fechas se **solapen**
 (`inicio existente < fin nuevo` y `fin existente > inicio nuevo`). Si existe → 400 "ya está reservada".
 
-**Ver reservas:** `pages/Reserva.jsx` → `GET /reservation` (como inquilino) y `GET /reservation/host` (como dueño).
+**Ver reservas:** `pages/Reserva.jsx` → `getMyReservations()` (`servicios/reservation.service.jsx`) → `GET /reservation` (reservas como inquilino).
+El backend también tiene `GET /reservation/host` (reservas como dueño), pero ninguna pantalla lo usa todavía.
 **Modelo `models/reservation.js`:** propietario, inquilino, propiedad, fechas, precio total, estado.
 
 **Cierre (2–3 frases):** resumen del camino front→back→DB, qué aprendieron y mejoras futuras
