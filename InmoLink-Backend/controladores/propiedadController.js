@@ -55,8 +55,14 @@ const getProperty = async (req, res) => {
   }
 };
 
+const sinUbicacion = (ubicacion) => typeof ubicacion !== 'string' || !ubicacion.trim();
+const sinCoordenadas = (coordenadas) => !coordenadas?.lat || !coordenadas?.lng;
+
 const createProperty = async (req, res) => {
   try {
+    if (sinUbicacion(req.body.ubicacion) || sinCoordenadas(req.body.coordenadas))
+      return res.status(400).json({ msg: "La propiedad necesita una dirección y un punto en el mapa" });
+
     const nuevaPropiedad = new Property({
       ...req.body,
       propietarioId: req.user,
@@ -80,6 +86,10 @@ const updateProperty = async (req, res) => {
 
     if (property.propietarioId.toString() !== req.user)
       return res.status(403).json({ msg: "No tienes permiso para editar esta propiedad" });
+
+    const { ubicacion, coordenadas } = req.body;
+    if ((ubicacion !== undefined && sinUbicacion(ubicacion)) || (coordenadas !== undefined && sinCoordenadas(coordenadas)))
+      return res.status(400).json({ msg: "La propiedad necesita una dirección y un punto en el mapa" });
 
     const actualizada = await Property.findByIdAndUpdate(
       req.params.id,

@@ -5,7 +5,7 @@ import DatosPrincipales from '../moleculas/DatosPrincipales';
 import SelectorServicios from '../moleculas/SelectorServicios';
 import GaleriaFotos from '../moleculas/GaleriaFotos';
 import Mapa from '../moleculas/Mapa';
-import { tieneCoordenadas } from '../coordenadas';
+import { faltaDireccion } from '../coordenadas';
 
 const FormularioPropiedad = ({ onSubmit, loading }) => {
   const [formData, setFormData] = useState({
@@ -81,8 +81,9 @@ const FormularioPropiedad = ({ onSubmit, loading }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!tieneCoordenadas(formData.coordenadas)) {
-      alert('Marca en el mapa dónde está la propiedad antes de publicarla.');
+    const falta = faltaDireccion(formData);
+    if (falta) {
+      alert(falta);
       return;
     }
     onSubmit(formData);

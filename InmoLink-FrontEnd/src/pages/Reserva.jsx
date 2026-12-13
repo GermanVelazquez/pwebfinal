@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../componentes/compartidos/Navbar';
+import { useVolver } from '../hooks/useVolver';
 import { getMyReservations } from '../servicios/reservation.service';
 
 function ReservaPage() {
   const navigate = useNavigate();
+  const volver = useVolver('/perfil');
 
   const [reservasActivas, setReservasActivas]=useState([])
   const [historial, setHistorial]=useState([])
@@ -81,7 +83,7 @@ function ReservaPage() {
         {/* --- ENCABEZADO (Botón Volver y Título) --- */}
         <div className="flex items-center justify-between mb-8">
           <button 
-            onClick={() => navigate(-1)}
+            onClick={volver}
             className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-200 transition-colors text-gray-600"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

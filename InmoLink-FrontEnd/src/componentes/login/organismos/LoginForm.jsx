@@ -39,7 +39,7 @@ function LoginForm() {
                 return;
             }
 
-            navigate("/");
+            navigate("/", { replace: true });
 
         } catch (err) {
             setError('Error de conexión: ' + err.message);

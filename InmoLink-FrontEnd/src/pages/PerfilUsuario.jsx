@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Emergente } from '../componentes/compartidos/Emergente';
 import { useNavigate } from 'react-router-dom';
+import { useVolver } from '../hooks/useVolver';
 import { deleteCuenta, logoutCuenta, getUserProfile } from '../servicios/auth.service';
 
 export default function PerfilUsuario() {
@@ -11,6 +12,7 @@ export default function PerfilUsuario() {
   const [userData, setUserData] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const navigate = useNavigate();
+  const volver = useVolver();
 
   // Obtener datos del usuario al cargar el componente
   useEffect(() => {
@@ -137,7 +139,7 @@ export default function PerfilUsuario() {
         )}
         {/* Botón de Volver */}
         <button className="mb-8 self-start p-2 hover:bg-gray-100 rounded-full transition-colors"
-          onClick={() => navigate(-1)}>
+          onClick={volver}>
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>

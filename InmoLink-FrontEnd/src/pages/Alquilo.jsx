@@ -3,12 +3,15 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Navbar from '../componentes/compartidos/Navbar'
 import MapaUbicacion from '../componentes/propiedades/moleculas/MapaUbicacion'
+import VisorFotos from '../componentes/propiedades/moleculas/VisorFotos'
+import { useVolver } from '../hooks/useVolver'
 import { verPropiedades, obtenerPropiedad } from '../servicios/propiedad.service'
 import { getUserProfile } from '../servicios/auth.service'
 import { createReservation } from '../servicios/reservation.service'
 
 export default function Alquilo() {
   const navigate = useNavigate();
+  const volver = useVolver();
   const { id } = useParams();
   const [propiedades, setPropiedades] = useState([]);
   const [propiedadIndividual, setPropiedadIndividual] = useState(null);
@@ -61,7 +64,7 @@ export default function Alquilo() {
         <Navbar />
         <div className="container mx-auto px-4 pt-6">
           <button
-            onClick={() => navigate(-1)}
+            onClick={volver}
             className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-200 transition-colors text-gray-600 mb-4"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -162,7 +165,7 @@ export default function Alquilo() {
       <div className="container mx-auto px-4 pt-6 pb-4 flex justify-between items-center">
         {/* Botón Volver */}
         <button
-          onClick={() => navigate(-1)}
+          onClick={volver}
           className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-200 transition-colors text-gray-600"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -188,17 +191,7 @@ export default function Alquilo() {
       <div className="container mx-auto px-4 pb-12">
 
         {/* IMÁGENES PRINCIPALES */}
-        <div className="h-[600px] rounded-3xl overflow-hidden mb-8 shadow-lg hover:shadow-2xl transition-shadow duration-300">
-          <div className="relative h-full w-full group overflow-hidden">
-            <img
-              src={(propiedad?.fotos && propiedad.fotos.length > 0)
-                ? propiedad.fotos[0]
-                : "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=2670"}
-              alt="Casa Principal"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-          </div>
-        </div>
+        <VisorFotos fotos={propiedad.fotos} titulo={propiedad.titulo} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 

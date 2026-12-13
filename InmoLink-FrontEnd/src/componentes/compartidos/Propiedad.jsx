@@ -1,4 +1,5 @@
 import React from 'react'
+import FotoAjustada from './FotoAjustada'
 
 const Propiedad = ({ propiedad }) => {
   // Validación para evitar errores si la data es nula
@@ -12,9 +13,7 @@ const Propiedad = ({ propiedad }) => {
     <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-gray-100 flex flex-col h-full">
       
       {/* IMAGEN */}
-      <div className="relative h-56 w-full">
-        <img src={imagenUrl} alt={propiedad.titulo || 'Propiedad'} className="w-full h-full object-cover" />
-      </div>
+      <FotoAjustada src={imagenUrl} alt={propiedad.titulo || 'Propiedad'} className="h-56 w-full" />
 
       {/* INFO */}
       <div className="p-4 flex flex-col flex-grow">

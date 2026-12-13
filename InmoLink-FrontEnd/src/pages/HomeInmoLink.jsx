@@ -1,7 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Navbar from '../componentes/compartidos/Navbar.jsx';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import Propiedad from '../componentes/compartidos/Propiedad.jsx';
+
+const FILTROS_VACIOS = {
+  busqueda: '',
+  precio: { min: '', max: '' },
+  metrosCuadrados: { min: '', max: '' },
+  habitaciones: '',
+  ambientes: '',
+  ordenPrecio: 'asc'
+};
+
+const hayFiltros = (f) => Boolean(
+  f.busqueda.trim() || f.precio.min || f.precio.max ||
+  f.metrosCuadrados.min || f.metrosCuadrados.max || f.habitaciones || f.ambientes
+);
+
+// Última búsqueda vista. Vive fuera del componente para recuperarla al volver desde una
+// casa; al recargar la página se pierde, y entonces se muestran todas.
+let ultimaVista = null;
 
 const HomeInmoLink = () => {
   const navigate = useNavigate();
@@ -12,56 +30,85 @@ const HomeInmoLink = () => {
   const [paginaActual, setPaginaActual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
   
-  const [filtros, setFiltros] = useState({
-    busqueda: '', 
-    precio: { min: '', max: '' },
-    metrosCuadrados: { min: '', max: '' },
-    habitaciones: '',
-    ambientes: '',
-    ordenPrecio: 'asc'
-  });
+  const [filtros, setFiltros] = useState(FILTROS_VACIOS);
+  // Filtros de las casas que se están viendo (los de arriba pueden estar a medio escribir)
+  const [aplicados, setAplicados] = useState(FILTROS_VACIOS);
+  const [sinResultados, setSinResultados] = useState(false);
+  const ultimoPedido = useRef(0);
+  const location = useLocation();
+  const tipoNavegacion = useNavigationType();
+
+  const pedirPropiedades = async (f, pagina) => {
+    const response = await fetch('/filtros/properties/filtrar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filtros: f, pagina, limite: 21 })
+    });
+    const data = await response.json();
+    if (!data.success) throw new Error(data.msg || 'Error al buscar propiedades');
+    return data;
+  };
+
+  const cargar = async (f, pagina = 1, mantenerAviso = false) => {
+    const pedido = ++ultimoPedido.current;
+    setLoading(true);
+    try {
+      let vistos = f;
+      let data = await pedirPropiedades(f, pagina);
+      const vacia = data.total === 0 && hayFiltros(f);
+      // Si la búsqueda no encuentra nada, se muestran igual las casas disponibles
+      if (vacia) {
+        vistos = { ...FILTROS_VACIOS, ordenPrecio: f.ordenPrecio };
+        data = await pedirPropiedades(vistos, 1);
+      }
+      if (pedido !== ultimoPedido.current) return; // Ya hay una búsqueda más nueva
+
+      setPropiedades(data.propiedades);
+      setTotalPaginas(Math.max(1, data.totalPaginas));
+      setPaginaActual(data.pagina);
+      setAplicados(vistos);
+      setSinResultados(vacia || mantenerAviso);
+      ultimaVista = { filtros: f, pagina: vacia ? 1 : data.pagina };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      console.error(error);
+    } finally {
+      if (pedido === ultimoPedido.current) setLoading(false);
+    }
+  };
+
+  const aplicarFiltros = () => cargar(filtros);
+
+  const limpiarFiltros = () => {
+    setFiltros(FILTROS_VACIOS);
+    cargar(FILTROS_VACIOS);
+  };
 
   const handleChange = (e) => setFiltros({ ...filtros, [e.target.name]: e.target.value });
   const handleNestedChange = (e, categoria, campo) => setFiltros({ ...filtros, [categoria]: { ...filtros[categoria], [campo]: e.target.value } });
-  const handleKeyDown = (e) => { if (e.key === 'Enter') aplicarFiltros(1); };
+  const handleKeyDown = (e) => { if (e.key === 'Enter') aplicarFiltros(); };
 
-  const aplicarFiltros = async (pagina = 1) => {
-    setLoading(true);
-    try {
-      const payload = {
-        filtros: {
-          busqueda: filtros.busqueda,
-          precio: { min: filtros.precio.min || undefined, max: filtros.precio.max || undefined },
-          metrosCuadrados: { min: filtros.metrosCuadrados.min || undefined, max: filtros.metrosCuadrados.max || undefined },
-          habitaciones: filtros.habitaciones ? Number(filtros.habitaciones) : undefined,
-          ambientes: filtros.ambientes ? Number(filtros.ambientes) : undefined,
-          ordenPrecio: filtros.ordenPrecio
-        },
-        pagina: pagina,
-        limite: 21
-      };
-      const response = await fetch('/filtros/properties/filtrar', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-      });
-      const data = await response.json();
-      if (data.success) {
-        setPropiedades(data.propiedades);
-        setTotalPaginas(data.totalPaginas);
-        setPaginaActual(data.pagina);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    } catch (error) { console.error(error); } finally { setLoading(false); }
+  const handleBusqueda = (e) => {
+    const nuevos = { ...filtros, busqueda: e.target.value };
+    setFiltros(nuevos);
+    // Al borrar el texto vuelven las casas sin tener que tocar "Buscar"
+    if (!e.target.value && (aplicados.busqueda || sinResultados)) cargar(nuevos);
   };
 
-  useEffect(() => { aplicarFiltros(1); }, []);
+  // Al volver atrás se recupera la búsqueda anterior; al entrar o recargar se ven todas las casas
+  useEffect(() => {
+    const vista = tipoNavegacion === 'POP' && ultimaVista ? ultimaVista : { filtros: FILTROS_VACIOS, pagina: 1 };
+    setFiltros(vista.filtros);
+    cargar(vista.filtros, vista.pagina);
+  }, [location.key, tipoNavegacion]);
 
   const manejarRuta = (propiedad) => {
-    navigate(`/perfil/alquiler/${propiedad._id}`, { state: { propiedad } });
+    navigate(`/perfil/alquiler/${propiedad._id}`);
   }
 
   const cambiarPagina = (nuevaPagina) => {
     if (nuevaPagina >= 1 && nuevaPagina <= totalPaginas) {
-      aplicarFiltros(nuevaPagina);
+      cargar(aplicados, nuevaPagina, sinResultados);
     }
   };
 
@@ -99,8 +146,8 @@ const HomeInmoLink = () => {
     <div className='min-h-screen bg-gray-50 font-sans'> 
       <Navbar>
         <div className="flex w-full max-w-xl mx-auto">
-            <input type="text" name="busqueda" value={filtros.busqueda} onChange={handleChange} onKeyDown={handleKeyDown} className="w-full py-2 px-4 border border-gray-200 rounded-l-full focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" placeholder="Buscar por zona, título..." />
-            <button type="button" onClick={() => aplicarFiltros(1)} className="px-6 py-2 text-white bg-blue-600 rounded-r-full hover:bg-blue-700 transition-colors shadow-sm font-medium">
+            <input type="text" name="busqueda" value={filtros.busqueda} onChange={handleBusqueda} onKeyDown={handleKeyDown} className="w-full py-2 px-4 border border-gray-200 rounded-l-full focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" placeholder="Buscar por zona, título..." />
+            <button type="button" onClick={aplicarFiltros} className="px-6 py-2 text-white bg-blue-600 rounded-r-full hover:bg-blue-700 transition-colors shadow-sm font-medium">
               Buscar
             </button>
         </div>
@@ -154,7 +201,7 @@ const HomeInmoLink = () => {
                   </div>
                 </div>
 
-                <button onClick={() => aplicarFiltros(1)} className="w-full mt-8 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 shadow-md hover:shadow-lg transform transition-all active:scale-95">
+                <button onClick={aplicarFiltros} className="w-full mt-8 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 shadow-md hover:shadow-lg transform transition-all active:scale-95">
                   {loading ? 'Filtrando...' : 'Aplicar Filtros'}
                 </button>
              </div>
@@ -170,6 +217,18 @@ const HomeInmoLink = () => {
                  Página {paginaActual} de {totalPaginas}
                </span>
             </div>
+
+            {sinResultados && !loading && (
+              <div className="mb-6 p-5 bg-yellow-50 border border-yellow-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p className="font-bold text-gray-800">No encontramos casas con esa búsqueda.</p>
+                  <p className="text-gray-600 text-sm">Estas son las que hay disponibles.</p>
+                </div>
+                <button onClick={limpiarFiltros} className="px-5 py-2 bg-blue-600 text-white rounded-full font-medium hover:bg-blue-700 transition-colors">
+                  Limpiar búsqueda
+                </button>
+              </div>
+            )}
 
             {loading ? (
               <div className="flex justify-center items-center py-20">

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import Navbar from '../componentes/compartidos/Navbar';
 import { useNavigate } from 'react-router-dom';
+import { useVolver } from '../hooks/useVolver';
 import FormularioPropiedad from '../componentes/propiedades/organismos/FormularioPropiedad';
 
 const CrearPublicacion = () => {
   const navigate = useNavigate();
+  const volver = useVolver();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -28,7 +30,8 @@ const CrearPublicacion = () => {
         throw new Error(data.msg || 'Error al crear la publicación');
       }
 
-      navigate('/perfil/alquilo');
+      // replace: al volver atrás no reaparece el formulario ya enviado
+      navigate(`/perfil/alquiler/${data._id}`, { replace: true });
 
     } catch (err) {
       console.error(err);
@@ -46,7 +49,7 @@ const CrearPublicacion = () => {
         {/* boton volver */}
         <div className="flex items-center mb-6">
           <button
-            onClick={() => navigate(-1)}
+            onClick={volver}
             className="p-2 bg-white rounded-full shadow-sm text-gray-600 hover:bg-gray-200 transition"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

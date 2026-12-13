@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { getUserProfile } from '../../servicios/auth.service'
+import { useVolver } from '../../hooks/useVolver'
 import logo from '../../imagenes/logo.jpeg' // <--- Importamos tu logo aquí
 
 function Navbar({ children, styles, showBackButton }) {
-  const navigate = useNavigate();
+  const volver = useVolver();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [fotoPerfil, setFotoPerfil] = useState(null);
 
@@ -39,7 +40,7 @@ function Navbar({ children, styles, showBackButton }) {
           {/* BOTÓN DE FLECHA ATRÁS (si showBackButton es true) */}
           {showBackButton && (
             <button
-              onClick={() => navigate(-1)}
+              onClick={volver}
               className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-200 transition-colors text-gray-600"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -105,6 +106,9 @@ function Navbar({ children, styles, showBackButton }) {
         </div>
       </div>
 
+      {/* BÚSQUEDA EN MÓVIL */}
+      {children && <div className='md:hidden px-6 pb-3'>{children}</div>}
+
       {/* MENÚ DESPLEGABLE MÓVIL */}
       {isMenuOpen && (
         <div className='md:hidden absolute top-0 left-0 w-full bg-slate-100 shadow-lg z-50 pb-6'>
@@ -123,7 +127,6 @@ function Navbar({ children, styles, showBackButton }) {
           <div className='flex flex-col px-6 space-y-4'>
             <Link to="/" onClick={toggleMenu} className='text-gray-800 font-semibold text-lg py-2 border-b border-gray-200'>Home</Link>
             <Link to="/contacto" onClick={toggleMenu} className='text-gray-800 font-semibold text-lg py-2 border-b border-gray-200'>Contacto</Link>
-            <div className='hidden md:flex items-center space-x-4 relative'>{children}</div>
             <Link to="/perfil" onClick={toggleMenu} className="flex items-center space-x-3 py-4">
               <img className="h-10 w-10 rounded-full object-cover border-2 border-gray-400" src={imagenAvatar} alt="Avatar" />
               <span className="font-bold text-gray-800 text-lg">Mi Perfil</span>

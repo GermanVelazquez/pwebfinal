@@ -6,10 +6,13 @@ import SelectorServicios from '../componentes/propiedades/moleculas/SelectorServ
 import GaleriaFotos from '../componentes/propiedades/moleculas/GaleriaFotos'
 import { subirFotoPropiedad } from '../servicios/imagen.service'
 import Mapa from '../componentes/propiedades/moleculas/Mapa'
+import { faltaDireccion } from '../componentes/propiedades/coordenadas'
+import { useVolver } from '../hooks/useVolver'
 
 const EditarPublicacion = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const volver = useVolver('/perfil/mis-casas');
   const propiedadId = location.state?.propiedadId;
 
   const [propiedad, setPropiedad] = useState(null);
@@ -96,16 +99,18 @@ const EditarPublicacion = () => {
 
   const handleEditarPropiedad = async (e) => {
     e.preventDefault();
+    const falta = faltaDireccion(propiedad);
+    if (falta) {
+      alert(falta);
+      return;
+    }
     setLoading(true);
 
     try {
       await editarPropiedades(propiedadId, propiedad);
       
-      // --- CORRECCIÓN AQUÍ ---
-      // Antes: navigate('/perfil/alquilo'); -> Esto te llevaba a la lista general.
-      // Ahora: Te lleva al detalle específico de la propiedad recién editada.
-      navigate(`/perfil/alquiler/${propiedadId}`);
-      
+      // Al detalle se llega desde el detalle: volver evita repetirlo en el historial
+      volver();
     } catch (error) {
       setError(error.message);
     } finally {
@@ -151,7 +156,7 @@ const EditarPublicacion = () => {
         {/* ENCABEZADO: Botón Volver */}
         <div className="flex items-center mb-6">
           <button
-            onClick={() => navigate(-1)}
+            onClick={volver}
             className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-200 transition-colors text-gray-600"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -219,6 +224,7 @@ const EditarPublicacion = () => {
                   <input
                     type="text"
                     name="ubicacion"
+                    required
                     value={propiedad.ubicacion || ''}
                     onChange={handleChange}
                     className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
@@ -281,12 +287,10 @@ const EditarPublicacion = () => {
             )}
 
             {/* mapa */}
-            {propiedad.coordenadas && (
-              <Mapa
-                coordenadas={propiedad.coordenadas}
-                handleLocationChange={handleLocationChange}
-              />
-            )}
+            <Mapa
+              coordenadas={propiedad.coordenadas}
+              handleLocationChange={handleLocationChange}
+            />
 
             {/* BOTONES DE ACCIÓN */}
             <div className="flex flex-col-reverse md:flex-row gap-4 pt-6">
@@ -294,7 +298,7 @@ const EditarPublicacion = () => {
               {/* Cancelar */}
               <button
                 type="button"
-                onClick={() => navigate(-1)} // Mejor volver atrás que a una ruta fija
+                onClick={volver}
                 className="w-full md:w-1/3 py-4 px-6 rounded-2xl border-2 border-gray-300 text-gray-700 font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
               >
                 Cancelar

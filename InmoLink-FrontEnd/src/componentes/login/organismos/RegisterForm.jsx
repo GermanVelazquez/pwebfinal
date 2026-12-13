@@ -38,7 +38,7 @@ function RegisterForm() {
                 setError(data.msg || 'Error al registrarse');
                 return;
             }
-            navigate("/login");
+            navigate("/login", { replace: true });
         } catch (err) {
             setError('Error de conexión: ' + err.message);
         } finally {

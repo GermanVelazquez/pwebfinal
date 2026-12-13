@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { verPropiedades } from "../servicios/propiedad.service";
 import Propiedad from "../componentes/compartidos/Propiedad";
 import Navbar from "../componentes/compartidos/Navbar";
+import { useVolver } from '../hooks/useVolver';
 
 export const misCasas = () => {
     const navigate = useNavigate();
+    const volver = useVolver('/perfil');
     const [propiedades, setPropiedades] = useState([]);
     const [cargando, setCargando] = useState(true);
 
@@ -37,7 +39,7 @@ export const misCasas = () => {
             {/* ENCABEZADO: Botón Volver */}
         <div className="flex items-center mb-6">
             <button
-                onClick={() => navigate(-1)}
+                onClick={volver}
                 className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-200 transition-colors text-gray-600"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -21,8 +21,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<TemplateLogin />} />
-        <Route path="/register" element={<TemplateRegister />} />
+        <Route path="/login" element={<YaLogeado><TemplateLogin /></YaLogeado>} />
+        <Route path="/register" element={<YaLogeado><TemplateRegister /></YaLogeado>} />
         <Route path="/google/callback" element={<GoogleCallback />} />
         <Route path="*" element={<NoFoundPage />} />
         

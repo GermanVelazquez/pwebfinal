@@ -3,7 +3,7 @@ import React from 'react';
 const PhotoCard = ({ src, onRemove, index, className = '' }) => {
     return (
         <div className={`relative group border rounded-lg overflow-hidden h-32 bg-gray-100 shadow-sm ${className}`}>
-            <img src={src} alt={`Foto ${index}`} className="w-full h-full object-cover" />
+            <img src={src} alt={`Foto ${index}`} className="w-full h-full object-contain" />
             <button
                 type="button"
                 onClick={() => onRemove(index)}

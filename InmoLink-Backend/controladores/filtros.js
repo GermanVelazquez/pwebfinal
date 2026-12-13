@@ -1,5 +1,14 @@
 import Property from "../models/property.js";
 
+const VARIANTES = { a: '[aáàäâ]', e: '[eéèëê]', i: '[iíìïî]', o: '[oóòöô]', u: '[uúùüû]', n: '[nñ]' };
+
+// Arma una expresión que ignora tildes y trata los símbolos como texto común
+const sinTildes = (palabra) =>
+  palabra
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/[aeioun]/g, (letra) => VARIANTES[letra]);
+
 const filtrarProperties = async (req, res) => {
   try {
     const { filtros, pagina = 1, limite = 21 } = req.body;
@@ -7,11 +16,14 @@ const filtrarProperties = async (req, res) => {
     const filtroMongo = {};
 
     if (filtros && filtros.busqueda && filtros.busqueda.trim() !== '') {
-      const busqueda = filtros.busqueda.toLowerCase();
-      filtroMongo.$or = [
-        { titulo: { $regex: busqueda, $options: 'i' } },
-        { ubicacion: { $regex: busqueda, $options: 'i' } }
-      ];
+      // Cada palabra tiene que estar en el título o en la ubicación
+      const palabras = filtros.busqueda.trim().toLowerCase().split(/\s+/).map(sinTildes);
+      filtroMongo.$and = palabras.map((palabra) => ({
+        $or: [
+          { titulo: { $regex: palabra, $options: 'i' } },
+          { ubicacion: { $regex: palabra, $options: 'i' } }
+        ]
+      }));
     }
 
     if (filtros && Object.keys(filtros).length > 0) {

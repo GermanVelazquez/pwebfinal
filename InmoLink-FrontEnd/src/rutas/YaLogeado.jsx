@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 export default function YaLogeado({ children }) {
   const [auth, setAuth] = useState(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetch("/api/checkOut", {
@@ -29,8 +28,7 @@ export default function YaLogeado({ children }) {
 
   // Si está logeado redirigir al home
   if (auth === true) {
-    navigate("/");
-    return null;
+    return <Navigate to="/" replace />;
   }
 
   // Si NO está logeado, mostrar los componentes de login/register

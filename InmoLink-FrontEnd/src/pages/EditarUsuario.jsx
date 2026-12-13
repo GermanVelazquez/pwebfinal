@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useVolver } from '../hooks/useVolver';
 import { subirFotoPerfil } from '../servicios/imagen.service';
 
 export default function EditarUsuario() {
-  const navigate = useNavigate();
+  const volver = useVolver('/perfil');
   // Estado temporal para la previsualización de la imagen
   const [imagePreview, setImagePreview] = useState("https://via.placeholder.com/150");
   const [nombre, setNombre] = useState("");
@@ -91,7 +91,7 @@ export default function EditarUsuario() {
         }),
       });
       const data = await response.json();
-      navigate('/perfil');
+      volver();
       console.log(data);
     } catch (error) {
       console.error('Error al enviar el formulario:', error);
@@ -104,7 +104,7 @@ export default function EditarUsuario() {
       <div className="bg-white w-full max-w-lg rounded-3xl shadow-xl overflow-hidden relative">
         {/* 1. BOTÓN DE VOLVER (Esquina superior izquierda como en el dibujo) */}
         <button
-          onClick={() => navigate(-1)} // Vuelve atrás
+          onClick={volver}
           className="absolute top-6 left-6 p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
