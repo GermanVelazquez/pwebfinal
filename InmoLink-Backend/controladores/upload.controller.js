@@ -1,7 +1,8 @@
 import { supabase } from '../config/supabase.js';
 import { v4 as uuidv4 } from 'uuid';
 
-export const uploadProfileImage = async (req, res) => {
+// Sube la imagen recibida al bucket indicado y responde con su URL pública
+const subirImagen = (bucket) => async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ message: 'No se proporcionó ninguna imagen' });
@@ -12,12 +13,10 @@ export const uploadProfileImage = async (req, res) => {
 
         // Generar nombre único para el archivo
         const fileExt = file.originalname.split('.').pop();
-        const fileName = `${userId}-${uuidv4()}.${fileExt}`;
-        const filePath = `${fileName}`;
+        const filePath = `${userId}-${uuidv4()}.${fileExt}`;
 
-        // Subir a Supabase Storage (bucket 'profile-pictures')
-        const { data, error } = await supabase.storage
-            .from('profile-pictures')
+        const { error } = await supabase.storage
+            .from(bucket)
             .upload(filePath, file.buffer, {
                 contentType: file.mimetype,
                 upsert: false
@@ -30,7 +29,7 @@ export const uploadProfileImage = async (req, res) => {
 
         // Obtener URL pública
         const { data: publicUrlData } = supabase.storage
-            .from('profile-pictures')
+            .from(bucket)
             .getPublicUrl(filePath);
 
         return res.status(200).json({
@@ -40,10 +39,13 @@ export const uploadProfileImage = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error en uploadProfileImage:', error);
+        console.error('Error al subir imagen:', error);
         return res.status(500).json({ message: 'Error en el servidor' });
     }
 };
+
+export const uploadProfileImage = subirImagen('profile-pictures');
+export const uploadPropertyImage = subirImagen('propiedades');
 
 export const deleteProfileImage = async (req, res) => {
     try {

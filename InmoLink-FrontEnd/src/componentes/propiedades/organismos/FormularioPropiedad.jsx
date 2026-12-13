@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Boton from '../../compartidos/Boton';
-import { supabase } from '../../../supabase/client';
+import { subirFotoPropiedad } from '../../../servicios/imagen.service';
 import DatosPrincipales from '../moleculas/DatosPrincipales';
 import SelectorServicios from '../moleculas/SelectorServicios';
 import GaleriaFotos from '../moleculas/GaleriaFotos';
@@ -49,37 +49,26 @@ const FormularioPropiedad = ({ onSubmit, loading }) => {
     }));
   };
 
-  //para subir fotos a supabase
+  // Para subir fotos
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
     setUploading(true);
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random()}.${fileExt}`;
-      const filePath = `${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('propiedades')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage
-        .from('propiedades')
-        .getPublicUrl(filePath);
+      const url = await subirFotoPropiedad(file);
 
       setFormData((prev) => ({
         ...prev,
-        fotos: [...prev.fotos, data.publicUrl]
+        fotos: [...prev.fotos, url]
       }));
 
     } catch (error) {
       console.error('Error subiendo imagen:', error.message);
-      alert('Error al subir la imagen. Verifica tu conexión o configuración.');
+      alert(error.message);
     } finally {
       setUploading(false);
+      e.target.value = ''; // Permite volver a elegir la misma foto
     }
   };
 

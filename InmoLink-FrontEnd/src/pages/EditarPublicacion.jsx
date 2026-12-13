@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { obtenerPropiedad, editarPropiedades } from '../servicios/propiedad.service'
 import SelectorServicios from '../componentes/propiedades/moleculas/SelectorServicios'
 import GaleriaFotos from '../componentes/propiedades/moleculas/GaleriaFotos'
-import { supabase } from '../supabase/client'
+import { subirFotoPropiedad } from '../servicios/imagen.service'
 import Mapa from '../componentes/propiedades/moleculas/Mapa'
 
 const EditarPublicacion = () => {
@@ -64,30 +64,19 @@ const EditarPublicacion = () => {
 
     setUploading(true);
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random()}.${fileExt}`;
-      const filePath = `${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('propiedades')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage
-        .from('propiedades')
-        .getPublicUrl(filePath);
+      const url = await subirFotoPropiedad(file);
 
       setPropiedad((prev) => ({
         ...prev,
-        fotos: [...(prev.fotos || []), data.publicUrl]
+        fotos: [...(prev.fotos || []), url]
       }));
 
     } catch (error) {
       console.error('Error subiendo imagen:', error.message);
-      alert('Error al subir la imagen. Verifica tu conexión o configuración.');
+      alert(error.message);
     } finally {
       setUploading(false);
+      e.target.value = ''; // Permite volver a elegir la misma foto
     }
   };
 

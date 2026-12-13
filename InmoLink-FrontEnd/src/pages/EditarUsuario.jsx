@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { subirFotoPerfil } from '../servicios/imagen.service';
 
 export default function EditarUsuario() {
   const navigate = useNavigate();
@@ -59,28 +60,10 @@ export default function EditarUsuario() {
     // Subir a Supabase
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append('image', file);
-
-      const response = await fetch('/api/upload-profile-image', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setImagePreview(data.url); // URL de Supabase
-        console.log('Imagen subida exitosamente:', data.url);
-      } else {
-        const errorData = await response.json();
-        alert('Error al subir la imagen: ' + (errorData.message || 'Error desconocido'));
-        // Revertir al preview anterior si falla
-        setImagePreview(imagePreview);
-      }
+      setImagePreview(await subirFotoPerfil(file));
     } catch (error) {
       console.error('Error:', error);
-      alert('Error al subir la imagen');
+      alert(error.message);
       setImagePreview(imagePreview);
     } finally {
       setUploading(false);
