@@ -5,6 +5,7 @@ import DatosPrincipales from '../moleculas/DatosPrincipales';
 import SelectorServicios from '../moleculas/SelectorServicios';
 import GaleriaFotos from '../moleculas/GaleriaFotos';
 import Mapa from '../moleculas/Mapa';
+import { tieneCoordenadas } from '../coordenadas';
 
 const FormularioPropiedad = ({ onSubmit, loading }) => {
   const [formData, setFormData] = useState({
@@ -15,6 +16,7 @@ const FormularioPropiedad = ({ onSubmit, loading }) => {
     precio: '',
     tamanio: 1,
     habitaciones: 1,
+    ambientes: 1,
     servicios: {
       basicos: { wifi: false, agua_caliente: false, aire_acondicionado: false, calefaccion: false, articulos_higiene: false },
       cocina: { cocina: false, microondas: false, heladera: false, horno: false, cafetera: false, utensilios_basicos: false },
@@ -90,6 +92,10 @@ const FormularioPropiedad = ({ onSubmit, loading }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!tieneCoordenadas(formData.coordenadas)) {
+      alert('Marca en el mapa dónde está la propiedad antes de publicarla.');
+      return;
+    }
     onSubmit(formData);
   };
 

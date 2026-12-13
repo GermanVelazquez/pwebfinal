@@ -248,6 +248,20 @@ const EditarPublicacion = () => {
                     className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
                   />
                 </div>
+
+                {/* Ambientes */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 ml-1">Ambientes</label>
+                  <input
+                    type="number"
+                    name="ambientes"
+                    value={propiedad.ambientes ?? ''}
+                    onChange={handleChange}
+                    min="1"
+                    required
+                    className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
+                  />
+                </div>
               </div>
 
               {/* COLUMNA DERECHA */}

@@ -51,6 +51,17 @@ const DatosPrincipales = ({ formData, handleChange }) => {
                         />
                     </div>
                     <div>
+                        <Label>Ambientes</Label>
+                        <Input
+                            type="number"
+                            name="ambientes"
+                            required
+                            min="1"
+                            value={formData.ambientes}
+                            onChange={handleChange}
+                        />
+                    </div>
+                    <div>
                         <Label>Tamaño (m<sup>2</sup>)</Label>
                         <Input
                             type="number"

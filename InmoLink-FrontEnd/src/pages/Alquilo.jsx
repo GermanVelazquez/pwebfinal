@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Navbar from '../componentes/compartidos/Navbar'
+import MapaUbicacion from '../componentes/propiedades/moleculas/MapaUbicacion'
 import { verPropiedades, obtenerPropiedad } from '../servicios/propiedad.service'
 import { getUserProfile } from '../servicios/auth.service'
 import { createReservation } from '../servicios/reservation.service'
@@ -255,15 +256,13 @@ export default function Alquilo() {
               </div>
             </div>
 
-            {/* Mapa (Imagen Estática) */}
+            {/* Mapa */}
             <div className="bg-white p-6 rounded-3xl shadow-md">
               <h3 className="text-xl font-bold text-gray-800 mb-4">¿Dónde vas a estar?</h3>
-              <div className="w-full h-64 bg-gray-200 rounded-2xl flex items-center justify-center relative overflow-hidden">
-                <img src="https://via.placeholder.com/800x400?text=Mapa+Google" alt="Mapa" className="absolute inset-0 w-full h-full object-cover opacity-60" />
-                <button className="relative z-10 bg-white px-4 py-2 rounded-full shadow-md font-medium text-blue-600 hover:bg-blue-50 transition-colors">
-                  Ver en Google Maps
-                </button>
-              </div>
+              <MapaUbicacion
+                coordenadas={propiedad.coordenadas}
+                ubicacion={propiedad.ubicacion}
+              />
             </div>
 
             {/* Comentarios Estáticos */}

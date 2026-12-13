@@ -39,6 +39,11 @@ const propertySchema = new mongoose.Schema({
         required: true,
         min: 1
     },
+    // Opcional: las publicaciones anteriores no lo tienen
+    ambientes: {
+        type: Number,
+        min: 1
+    },
     // Almacenaremos las URLs de las fotos subidas a Supabase
     fotos: [{
         type: String

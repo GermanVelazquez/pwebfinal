@@ -123,6 +123,11 @@ const HomeInmoLink = () => {
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Dormitorios</label>
                     <input type="number" name="habitaciones" value={filtros.habitaciones} onChange={handleChange} className="w-full border-gray-300 border p-2.5 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all" placeholder="Ej: 2" />
                   </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Ambientes</label>
+                    <input type="number" min="1" name="ambientes" value={filtros.ambientes} onChange={handleChange} className="w-full border-gray-300 border p-2.5 rounded-xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all" placeholder="Ej: 3" />
+                  </div>
                   
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Precio</label>

@@ -26,7 +26,7 @@ const filtrarProperties = async (req, res) => {
         if (filtros.metrosCuadrados.max) filtroMongo.tamanio.$lte = Number(filtros.metrosCuadrados.max);
       }
       if (filtros.habitaciones) filtroMongo.habitaciones = Number(filtros.habitaciones);
-      if (filtros.ambientes) filtroMongo.hambientes = Number(filtros.ambientes);
+      if (filtros.ambientes) filtroMongo.ambientes = Number(filtros.ambientes);
     }
 
     let ordenamiento = { createdAt: -1 };
