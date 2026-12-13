@@ -23,7 +23,7 @@ function LoginForm() {
         setError('');
 
         try {
-            const response = await fetch("http://localhost:4000/api/login", {
+            const response = await fetch("/api/login", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -49,7 +49,7 @@ function LoginForm() {
     };
     const handleGoogleLogin = () => {
         setLoading(true);
-        window.location.href = "http://localhost:4000/auth/google";
+        window.location.href = "/auth/google";
     };
     return (
         <div className="space-y-6">

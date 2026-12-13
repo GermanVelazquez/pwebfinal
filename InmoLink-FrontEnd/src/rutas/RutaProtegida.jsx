@@ -5,7 +5,7 @@ export default function RutaProtegida({ children }) {
   const [auth, setAuth] = useState(null);
   const location = useLocation();
   useEffect(() => {
-    fetch("http://localhost:4000/api/checkOut", {
+    fetch("/api/checkOut", {
       credentials: "include"
     })
       .then(res => {

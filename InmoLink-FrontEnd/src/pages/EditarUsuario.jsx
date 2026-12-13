@@ -18,7 +18,7 @@ export default function EditarUsuario() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const response = await fetch('http://localhost:4000/api/perfil', {
+        const response = await fetch('/api/perfil', {
           method: 'GET',
           credentials: 'include'
         });
@@ -62,7 +62,7 @@ export default function EditarUsuario() {
       const formData = new FormData();
       formData.append('image', file);
 
-      const response = await fetch('http://localhost:4000/api/upload-profile-image', {
+      const response = await fetch('/api/upload-profile-image', {
         method: 'POST',
         credentials: 'include',
         body: formData
@@ -91,7 +91,7 @@ export default function EditarUsuario() {
     e.preventDefault();
     console.log("Formulario enviado");
     try {
-      const response = await fetch('http://localhost:4000/api/perfil', {
+      const response = await fetch('/api/perfil', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

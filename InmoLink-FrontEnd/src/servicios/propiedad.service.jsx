@@ -1,5 +1,5 @@
 export const verPropiedades = async () => {
-    const response = await fetch(`http://localhost:4000/properties/mine`, {
+    const response = await fetch(`/properties/mine`, {
         method: "GET",
         credentials: "include",
     });
@@ -12,7 +12,7 @@ export const verPropiedades = async () => {
 }
 
 export const obtenerPropiedad = async (id) => {
-    const response = await fetch(`http://localhost:4000/properties/${id}`, {
+    const response = await fetch(`/properties/${id}`, {
         method: "GET",
         credentials: "include",
     });
@@ -25,7 +25,7 @@ export const obtenerPropiedad = async (id) => {
 }
 
 export const editarPropiedades = async (id, credenciales) => {
-    const response = await fetch(`http://localhost:4000/properties/${id}`, {
+    const response = await fetch(`/properties/${id}`, {
         method: "PUT",
         credentials: "include",
         body: JSON.stringify(credenciales),

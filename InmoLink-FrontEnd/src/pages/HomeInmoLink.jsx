@@ -40,7 +40,7 @@ const HomeInmoLink = () => {
         pagina: pagina,
         limite: 21
       };
-      const response = await fetch('http://localhost:4000/filtros/properties/filtrar', {
+      const response = await fetch('/filtros/properties/filtrar', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       const data = await response.json();

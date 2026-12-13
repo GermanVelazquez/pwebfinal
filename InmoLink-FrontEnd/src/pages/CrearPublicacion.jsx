@@ -13,7 +13,7 @@ const CrearPublicacion = () => {
     setError('');
 
     try {
-      const response = await fetch("http://localhost:4000/properties", {
+      const response = await fetch("/properties", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

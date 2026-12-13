@@ -23,7 +23,7 @@ function App() {
       <Routes>
         <Route path="/login" element={<TemplateLogin />} />
         <Route path="/register" element={<TemplateRegister />} />
-        <Route path="/auth/google/callback" element={<GoogleCallback />} />
+        <Route path="/google/callback" element={<GoogleCallback />} />
         <Route path="*" element={<NoFoundPage />} />
         
         <Route path="/" element={

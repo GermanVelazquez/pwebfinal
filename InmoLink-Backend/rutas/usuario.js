@@ -2,6 +2,8 @@ import { Router } from "express";
 import passport from "passport";
 import { setAuthCookie, generateToken } from "../servicios/servicioAuth.js";
 
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+
 const router = Router();
 
 // Inicia login redirige a Google
@@ -16,7 +18,7 @@ router.get(
 router.get(
   "/google/callback",
   passport.authenticate("google", {
-    failureRedirect: "http://localhost:5173/login",
+    failureRedirect: `${FRONTEND_URL}/login`,
   }),
   (req, res) => {
     // Generar token JWT y establecer cookie
@@ -24,7 +26,7 @@ router.get(
     setAuthCookie(res, token);
     
     // Redirigir al Frontend con autenticación establecida
-    res.redirect("http://localhost:5173/auth/google/callback");
+    res.redirect(`${FRONTEND_URL}/google/callback`);
   }
 );
 

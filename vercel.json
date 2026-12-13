@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "inmolink-backend": {
+      "root": "InmoLink-Backend",
+      "framework": "express"
+    },
+    "inmolink-frontend": {
+      "root": "InmoLink-FrontEnd",
+      "framework": "vite",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": { "service": "inmolink-backend" } },
+    { "source": "/auth/:path*", "destination": { "service": "inmolink-backend" } },
+    { "source": "/properties/:path*", "destination": { "service": "inmolink-backend" } },
+    { "source": "/filtros/:path*", "destination": { "service": "inmolink-backend" } },
+    { "source": "/reservation/:path*", "destination": { "service": "inmolink-backend" } },
+    { "source": "/(.*)", "destination": { "service": "inmolink-frontend" } }
+  ]
+}

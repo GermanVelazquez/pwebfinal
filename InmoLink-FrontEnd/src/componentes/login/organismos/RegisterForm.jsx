@@ -23,7 +23,7 @@ function RegisterForm() {
         setLoading(true);
         setError('');
         try {
-            const response = await fetch("http://localhost:4000/api/register", {
+            const response = await fetch("/api/register", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -48,7 +48,7 @@ function RegisterForm() {
 
     const handleGoogleRegister = () => {
         setLoading(true);
-        window.location.href = "http://localhost:4000/auth/google";
+        window.location.href = "/auth/google";
     };
 
     return (
