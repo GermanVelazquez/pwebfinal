@@ -52,10 +52,11 @@ function ReservaPage() {
   }, [navigate]);
 
   // Función para fechas bonitas (ej: "12 nov")
+  // Se guardan a medianoche UTC: sin timeZone, en Argentina se verían un día antes
   const formatearFecha = (fechaISO) => {
     if (!fechaISO) return '';
     return new Date(fechaISO).toLocaleDateString('es-ES', {
-      day: 'numeric', month: 'short'
+      day: 'numeric', month: 'short', timeZone: 'UTC'
     });
   };
 
