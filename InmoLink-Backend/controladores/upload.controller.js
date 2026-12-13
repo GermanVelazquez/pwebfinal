@@ -1,5 +1,6 @@
 import { supabase } from '../config/supabase.js';
 import { v4 as uuidv4 } from 'uuid';
+import { EXTENSIONES } from '../config/multer.js';
 
 // Sube la imagen recibida al bucket indicado y responde con su URL pública
 const subirImagen = (bucket) => async (req, res) => {
@@ -12,7 +13,7 @@ const subirImagen = (bucket) => async (req, res) => {
         const file = req.file;
 
         // Generar nombre único para el archivo
-        const fileExt = file.originalname.split('.').pop();
+        const fileExt = EXTENSIONES[file.mimetype];
         const filePath = `${userId}-${uuidv4()}.${fileExt}`;
 
         const { error } = await supabase.storage

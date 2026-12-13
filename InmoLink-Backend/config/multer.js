@@ -1,24 +1,30 @@
 import multer from 'multer';
-import path from 'path';
 
-// Configuración de multer para almacenar en memoria
-const storage = multer.memoryStorage();
-
-// Filtro para validar tipos de archivo
-const fileFilter = (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|webp/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-
-    if (mimetype && extname) {
-        return cb(null, true);
-    } else {
-        cb(new Error('Solo se permiten imágenes (jpeg, jpg, png, gif, webp)'));
-    }
+// Tipos de imagen permitidos y la extensión con la que se guarda cada uno.
+// Se valida el tipo y no el nombre: un JPG puede llegar como .jfif, por ejemplo.
+export const EXTENSIONES = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/gif': 'gif',
+    'image/webp': 'webp'
 };
 
-export const upload = multer({
-    storage: storage,
+const subida = multer({
+    storage: multer.memoryStorage(),
     limits: { fileSize: 5 * 1024 * 1024 }, // 5MB máximo
-    fileFilter: fileFilter
-});
+    fileFilter: (req, file, cb) => {
+        if (EXTENSIONES[file.mimetype]) return cb(null, true);
+        cb(new Error('Formato no permitido. Usa una imagen JPG, PNG, GIF o WEBP.'));
+    }
+}).single('image');
+
+// Recibe el campo "image" y, si el archivo no es válido, responde con el motivo
+export const recibirImagen = (req, res, next) => {
+    subida(req, res, (error) => {
+        if (!error) return next();
+        const message = error.code === 'LIMIT_FILE_SIZE'
+            ? 'La imagen supera los 5 MB.'
+            : error.message;
+        res.status(400).json({ message });
+    });
+};

@@ -8,7 +8,7 @@ import { uploadProfileImage, uploadPropertyImage, deleteProfileImage } from "../
 import { authRequired } from "../middlewares/authMiddleware.js"
 import { validarSchema } from "../middlewares/validatorMiddleware.js"
 import { registroSchema, loginSchema } from "../schemas/auth.schemas.js"
-import { upload } from "../config/multer.js"
+import { recibirImagen } from "../config/multer.js"
 
 const router = express.Router();
 
@@ -19,8 +19,8 @@ router.post("/logout", logout)
 router.get("/perfil", authRequired, getPerfil)
 router.delete("/perfil", authRequired, deleteCuenta)
 router.put("/perfil", authRequired, updatePerfil)
-router.post("/upload-profile-image", authRequired, upload.single('image'), uploadProfileImage)
-router.post("/upload-property-image", authRequired, upload.single('image'), uploadPropertyImage)
+router.post("/upload-profile-image", authRequired, recibirImagen, uploadProfileImage)
+router.post("/upload-property-image", authRequired, recibirImagen, uploadPropertyImage)
 router.delete("/delete-profile-image", authRequired, deleteProfileImage)
 
 export default router;
