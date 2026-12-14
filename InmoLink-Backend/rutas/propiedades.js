@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { authRequired } from "../middlewares/authMiddleware.js";
+import { authRequired, authOpcional } from "../middlewares/authMiddleware.js";
 import * as propiedadController from "../controladores/propiedadController.js";
 
 const router = Router();
 
 // GET /properties (listar con filtros opcionales)
-// Ejemplo: /properties?estado=activa&propietario=123
+// Solo devuelve las aprobadas. Ejemplo: /properties?propietario=123
 
 router.get("/", propiedadController.listProperties);
 
@@ -27,7 +27,7 @@ router.get("/users/:userId/properties", propiedadController.listByUser);
 
 // GET /properties/:id (obtener una propiedad)
 
-router.get("/:id", propiedadController.getProperty);
+router.get("/:id", authOpcional, propiedadController.getProperty);
 
 
 

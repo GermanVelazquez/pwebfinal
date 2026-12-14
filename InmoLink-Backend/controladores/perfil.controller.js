@@ -20,7 +20,8 @@ export const getPerfil = async (req, res) => {
             telefono: userFound.telefono,
             direccion: userFound.direccion,
             descripcion: userFound.descripcion,
-            esUsuarioGoogle: !!userFound.googleId
+            esUsuarioGoogle: !!userFound.googleId,
+            rol: userFound.rol
         });
 
     } catch (error) {

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { verPropiedades } from "../servicios/propiedad.service";
 import Propiedad from "../componentes/compartidos/Propiedad";
 import Navbar from "../componentes/compartidos/Navbar";
+import EtiquetaEstado from '../componentes/compartidos/EtiquetaEstado';
 import { useVolver } from '../hooks/useVolver';
 
 export const misCasas = () => {
@@ -46,7 +47,7 @@ export const misCasas = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
             </button>
-            <h1 className="text-2xl font-bold text-gray-800 ml-4">Editar Publicación</h1>
+            <h1 className="text-2xl font-bold text-gray-800 ml-4">Mis casas</h1>
                 </div>
         </div>
             
@@ -74,14 +75,14 @@ export const misCasas = () => {
                             {propiedades.map((prop) => (
                                 <div
                                     key={prop._id}
-                                    className="cursor-pointer transform transition-transform hover:-translate-y-1"
+                                    className="relative cursor-pointer transform transition-transform hover:-translate-y-1"
                                     onClick={() => manejarRuta(prop._id)}
                                 >
+                                    <div className="absolute top-3 left-3 z-10"><EtiquetaEstado estado={prop.estado} tipo="publicacion" /></div>
                                     <Propiedad
                                         propiedad={{
                                             ...prop,
                                             imagenUrl: prop.fotos && prop.fotos.length > 0 ? prop.fotos[0] : undefined,
-                                            precio: `$${prop.precio}`,
                                             habitaciones: prop.habitaciones,
                                             banios: 0,
                                             superficie: 0

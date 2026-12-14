@@ -1,12 +1,12 @@
 import Property from "../models/property.js";
+import User from "../models/user.js";
 
 // Controller para `properties` (propiedades)
 
 const listProperties = async (req, res) => {
   try {
-    const filtro = {};
+    const filtro = { estado: "activa" };
 
-    if (req.query.estado) filtro.estado = req.query.estado;
     if (req.query.propietario) filtro.propietarioId = req.query.propietario;
 
     const properties = await Property.find(filtro);
@@ -31,7 +31,7 @@ const listMine = async (req, res) => {
 
 const listByUser = async (req, res) => {
   try {
-    const properties = await Property.find({ propietarioId: req.params.userId });
+    const properties = await Property.find({ propietarioId: req.params.userId, estado: "activa" });
     res.json(properties);
 
   } catch (error) {
@@ -40,11 +40,20 @@ const listByUser = async (req, res) => {
   }
 };
 
+// Una publicación sin aprobar solo la ven su dueño y el administrador
+const puedeVerla = async (property, userId) => {
+  if (property.estado === "activa") return true;
+  if (!userId) return false;
+  if (property.propietarioId.toString() === userId) return true;
+  const usuario = await User.findById(userId);
+  return usuario?.rol === "admin";
+};
+
 const getProperty = async (req, res) => {
   try {
     const property = await Property.findById(req.params.id);
 
-    if (!property)
+    if (!property || !(await puedeVerla(property, req.user)))
       return res.status(404).json({ msg: "Propiedad no encontrada" });
 
     res.json(property);
@@ -66,6 +75,7 @@ const createProperty = async (req, res) => {
     const nuevaPropiedad = new Property({
       ...req.body,
       propietarioId: req.user,
+      estado: "pendiente", // La aprueba el administrador
     });
 
     const guardada = await nuevaPropiedad.save();
@@ -91,13 +101,11 @@ const updateProperty = async (req, res) => {
     if ((ubicacion !== undefined && sinUbicacion(ubicacion)) || (coordenadas !== undefined && sinCoordenadas(coordenadas)))
       return res.status(400).json({ msg: "La propiedad necesita una dirección y un punto en el mapa" });
 
-    const actualizada = await Property.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
+    const { _id, __v, propietarioId, estado, ...cambios } = req.body;
+    // Lo editado vuelve a revisión: si no, se podría cambiar todo después de la aprobación
+    property.set({ ...cambios, estado: "pendiente" });
 
-    res.json(actualizada);
+    res.json(await property.save());
 
   } catch (error) {
     console.error("Error PUT /properties/:id:", error);

@@ -16,6 +16,8 @@ import Anuncio from './pages/Anuncio.jsx'
 import EditarPublicacion from './pages/EditarPublicacion.jsx'
 import CrearPublicacion from './pages/CrearPublicacion.jsx';
 import MisCasas from './pages/misCasas.jsx';
+import PanelAdmin from './pages/PanelAdmin.jsx';
+import Solicitudes from './pages/Solicitudes.jsx';
 
 function App() {
   return (
@@ -55,6 +57,9 @@ function App() {
         <Route path="/anuncio/crear" element={<RutaProtegida><CrearPublicacion /></RutaProtegida>} />
         <Route path="/anuncio/editar-publicacion" element={<RutaProtegida><EditarPublicacion /></RutaProtegida>} />
         <Route path="/perfil/mis-casas" element={<RutaProtegida><MisCasas /></RutaProtegida>} />
+
+        <Route path="/perfil/solicitudes" element={<RutaProtegida><Solicitudes /></RutaProtegida>} />
+        <Route path="/admin" element={<RutaProtegida><PanelAdmin /></RutaProtegida>} />
 
         <Route path="/contacto" element={<RutaProtegida><Contacto /></RutaProtegida>} />
       </Routes>

@@ -87,6 +87,14 @@ export default function Alquilo() {
     </div>
   );
 
+  const esPropia = Boolean(usuarioActual) && String(propiedad.propietarioId) === String(usuarioActual.id);
+  const aviso = {
+    pendiente: 'Esta publicación está en revisión. Se verá en la página cuando un administrador la apruebe.',
+    rechazada: 'Un administrador rechazó esta publicación.' + (esPropia ? ' Puedes editarla para que la revise de nuevo.' : ''),
+    pausada: 'Esta publicación está pausada y no se ve en la página.',
+  }[propiedad.estado];
+  const sePuedeReservar = !esPropia && propiedad.estado === 'activa';
+
   // Calcular noches y precio total
   const calcularNoches = () => {
     if (!fechaInicio || !fechaFin) return 0;
@@ -139,7 +147,7 @@ export default function Alquilo() {
 
       await createReservation(reservaData);
 
-      setMensajeReserva({ tipo: 'success', texto: '¡Reserva creada exitosamente!' });
+      setMensajeReserva({ tipo: 'success', texto: '¡Solicitud enviada! El dueño tiene que aprobarla.' });
 
       // Limpiar formulario
       setTimeout(() => {
@@ -175,7 +183,7 @@ export default function Alquilo() {
 
         <div className="flex items-center gap-3">
           {/* Mostrar botón de editar solo si la propiedad pertenece al usuario actual */}
-          {usuarioActual && String(propiedad?.propietarioId) === String(usuarioActual.id) && (
+          {esPropia && (
             <button
               onClick={() => navigate("/anuncio/editar-publicacion", { state: { propiedadId: propiedad?._id } })}
               className="flex items-center gap-2 bg-white text-blue-600 px-4 py-2 rounded-full shadow-sm hover:bg-blue-50 font-medium transition-colors">
@@ -189,6 +197,10 @@ export default function Alquilo() {
       </div>
 
       <div className="container mx-auto px-4 pb-12">
+
+        {aviso && (
+          <p className="mb-6 p-4 rounded-2xl bg-yellow-50 border border-yellow-200 text-yellow-900">{aviso}</p>
+        )}
 
         {/* IMÁGENES PRINCIPALES */}
         <VisorFotos fotos={propiedad.fotos} titulo={propiedad.titulo} />
@@ -326,15 +338,17 @@ export default function Alquilo() {
               {/* Botón Reservar */}
               <button
                 onClick={handleReservar}
-                disabled={cargandoReserva || !fechaInicio || !fechaFin}
-                className={`w-full font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all mb-4 ${cargandoReserva || !fechaInicio || !fechaFin
+                disabled={!sePuedeReservar || cargandoReserva || !fechaInicio || !fechaFin}
+                className={`w-full font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all mb-4 ${!sePuedeReservar || cargandoReserva || !fechaInicio || !fechaFin
                   ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
                   : 'bg-blue-600 text-white hover:bg-blue-700'
                   }`}>
-                {cargandoReserva ? 'Procesando...' : 'Reservar'}
+                {cargandoReserva ? 'Procesando...' : 'Solicitar reserva'}
               </button>
 
-              <p className="text-center text-xs text-gray-400 mb-4">No se te cobrará todavía</p>
+              <p className="text-center text-xs text-gray-400 mb-4">
+                {esPropia ? 'No puedes reservar tu propia casa' : 'El dueño tiene que aprobar la reserva. No se te cobrará todavía'}
+              </p>
 
               {/* Desglose de Precios (Dinámico) */}
               <div className="space-y-3 text-sm text-gray-600">

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../componentes/compartidos/Navbar';
+import EtiquetaEstado from '../componentes/compartidos/EtiquetaEstado';
 import { useVolver } from '../hooks/useVolver';
 import { getMyReservations } from '../servicios/reservation.service';
 
@@ -108,7 +109,7 @@ function ReservaPage() {
             <div className="space-y-4">
               {reservasActivas.length > 0 ? (
                 reservasActivas.map((reserva) => (
-                  <div key={reserva.id} className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-100 hover:shadow-md transition-shadow">
+                  <div key={reserva._id} className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-100 hover:shadow-md transition-shadow">
                     <div className="flex items-center gap-4">
                       {/* Placeholder de imagen */}
                       <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-500">
@@ -123,9 +124,7 @@ function ReservaPage() {
                         </p>
                       </div>
                     </div>
-                    <span className="px-3 py-1 text-xs font-bold text-green-700 bg-green-100 rounded-full">
-                      {reserva.estado ? (reserva.estado.charAt(0).toUpperCase()+ reserva.estado.slice(1)):"Desconocido"}
-                    </span>
+                    <EtiquetaEstado estado={reserva.estado} tipo="reserva" />
                   </div>
                 ))
               ) : (
@@ -158,7 +157,7 @@ function ReservaPage() {
                       </div>
                     </div>
                     <span className="px-3 py-1 text-xs font-bold text-gray-500 bg-gray-200 rounded-full border border-gray-300">
-                      Finalizada
+                      {reserva.estado === 'activa' ? 'Finalizada' : 'No concretada'}
                     </span>
                   </div>
                 ))

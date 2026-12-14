@@ -45,3 +45,22 @@ export const getMyReservations = async () => {
         throw error;
     }
 };
+
+// Reservas que otras personas pidieron sobre las casas del usuario
+export const getSolicitudes = async () => {
+    const response = await fetch(`${API_URL}/host`, { credentials: 'include' });
+    if (!response.ok) throw new Error('Error al obtener las solicitudes');
+    return response.json();
+};
+
+export const responderReserva = async (id, estado) => {
+    const response = await fetch(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ estado }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Error al responder la reserva');
+    return data;
+};

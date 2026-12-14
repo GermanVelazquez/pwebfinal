@@ -18,11 +18,13 @@ import authRoutes from "./rutas/authenticacion.js";
 import propiedadesRoutes from "./rutas/propiedades.js";
 import filtrosrutas from "./rutas/filtros.js";
 import reservationRoutes from "./rutas/reservation.routes.js";
+import adminRoutes from "./rutas/admin.routes.js";
+import { crearAdmin } from "./servicios/crearAdmin.js";
 
 const app = express();
 
 // Conectar a MongoDB
-connectDB();
+connectDB().then(crearAdmin);
 
 // Middlewares
 app.use(express.json());
@@ -62,6 +64,7 @@ configureGoogleOAuth();
 
 // Rutas
 app.use("/auth", usuarioRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api", authRoutes);
 app.use("/properties", propiedadesRoutes);
 app.use("/filtros",filtrosrutas);

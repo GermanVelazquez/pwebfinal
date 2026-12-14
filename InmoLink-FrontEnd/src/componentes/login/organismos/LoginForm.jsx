@@ -39,7 +39,7 @@ function LoginForm() {
                 return;
             }
 
-            navigate("/", { replace: true });
+            navigate(data.user?.rol === "admin" ? "/admin" : "/", { replace: true });
 
         } catch (err) {
             setError('Error de conexión: ' + err.message);

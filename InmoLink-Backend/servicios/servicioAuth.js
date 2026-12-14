@@ -33,7 +33,8 @@ export const setAuthResponse = (res, user, isNewUser = false) => {
         user: {
             id: user._id,
             email: user.email,
-            name: user.name
+            name: user.name,
+            rol: user.rol
         }
     });
 };

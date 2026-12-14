@@ -18,7 +18,7 @@ router.get("/", authRequired, getReservationByUser);
 router.get("/host", authRequired, getReservationsByHost);
 //Solo alfitrion (por propiedad)
 router.get("/property/:propertyId", authRequired, getReservationByProperty);
-//Tanto alfitrion como ilquilinos
+//Solo anfitrion: aprobar o rechazar una solicitud
 router.put("/:id", authRequired, updateReservation);
 
 

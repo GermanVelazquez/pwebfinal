@@ -1,6 +1,16 @@
 // Middleware/authMiddleware.js
 import jwt from "jsonwebtoken";
 
+// Para rutas públicas que muestran más cosas a quien inició sesión: sin token válido, sigue igual
+export const authOpcional = (req, res, next) => {
+    try {
+        req.user = jwt.verify(req.cookies.token, process.env.JWT_SECRET).id;
+    } catch {
+        req.user = null;
+    }
+    next();
+};
+
 export const authRequired = (req, res, next) => {
     let token = req.cookies.token; // Usar let para poder reasignar
     if (!token && req.headers.authorization) {

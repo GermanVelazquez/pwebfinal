@@ -13,7 +13,7 @@ const filtrarProperties = async (req, res) => {
   try {
     const { filtros, pagina = 1, limite = 21 } = req.body;
     const skip = (pagina - 1) * limite;
-    const filtroMongo = {};
+    const filtroMongo = { estado: 'activa' }; // Solo las aprobadas por el administrador
 
     if (filtros && filtros.busqueda && filtros.busqueda.trim() !== '') {
       // Cada palabra tiene que estar en el título o en la ubicación

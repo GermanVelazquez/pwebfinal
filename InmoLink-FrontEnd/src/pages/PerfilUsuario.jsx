@@ -235,6 +235,17 @@ export default function PerfilUsuario() {
               <span className="text-gray-500 font-medium">Mis Alquileres</span>
             </div>
           </div>
+
+          {/* Solicitudes que recibe como dueño */}
+          <div className="bg-white rounded-2xl shadow-md p-6 flex flex-col h-full relative group cursor-pointer"
+            onClick={() => manejarRuta('solicitudes')}
+            role="button"
+            tabIndex={0}>
+            <h3 className="text-xl font-bold text-center mb-4 border-b pb-2 mx-10">Solicitudes</h3>
+            <div className="flex-1 bg-gray-100 rounded-xl p-4 flex items-center justify-center min-h-[150px]">
+              <span className="text-gray-500 font-medium">Reservas por aprobar</span>
+            </div>
+          </div>
         </div>
       </main>
 
