@@ -63,7 +63,7 @@ export default function PanelAdmin() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <Navbar />
+      <Navbar key={publicaciones.filter((p) => p.estado === 'pendiente').length} showBackButton />
       <div className="container mx-auto p-4 md:p-8 max-w-5xl">
         <h1 className="text-3xl font-bold text-gray-800">Panel de administración</h1>
         <p className="text-gray-600 mt-1 mb-6">Las casas se muestran en la página solo después de aprobarlas.</p>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Emergente } from '../componentes/compartidos/Emergente';
 import { useNavigate } from 'react-router-dom';
 import { useVolver } from '../hooks/useVolver';
+import { getPublicaciones } from '../servicios/admin.service';
 import { deleteCuenta, logoutCuenta, getUserProfile } from '../servicios/auth.service';
 
 export default function PerfilUsuario() {
@@ -10,6 +11,7 @@ export default function PerfilUsuario() {
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [userData, setUserData] = useState(null);
+  const [porAprobar, setPorAprobar] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const navigate = useNavigate();
   const volver = useVolver();
@@ -21,6 +23,11 @@ export default function PerfilUsuario() {
         const data = await getUserProfile();
         if (data) {
           setUserData(data);
+          if (data.rol === 'admin') {
+            getPublicaciones()
+              .then((lista) => setPorAprobar(lista.filter((p) => p.estado === 'pendiente').length))
+              .catch((err) => console.error('Error al contar las publicaciones por aprobar:', err));
+          }
         } else {
           // Si no hay datos, redirigir al login
           navigate('/login');
@@ -209,6 +216,22 @@ export default function PerfilUsuario() {
             </p>
           </div>
         </div>
+
+        {/* ACCESO DEL ADMINISTRADOR */}
+        {userData?.rol === 'admin' && (
+          <button
+            onClick={() => navigate('/admin')}
+            className="w-full max-w-5xl mx-auto mb-8 p-6 bg-gray-800 text-white rounded-2xl shadow-md flex items-center justify-between gap-4 text-left hover:bg-gray-900 transition-colors"
+          >
+            <span>
+              <span className="block text-xl font-bold">Aprobar casas</span>
+              <span className="block text-gray-300 mt-1">Revisa las publicaciones antes de que se vean en la página.</span>
+            </span>
+            {porAprobar > 0 && (
+              <span className="bg-red-600 text-sm font-bold px-3 py-1 rounded-full whitespace-nowrap">{porAprobar} por revisar</span>
+            )}
+          </button>
+        )}
 
         {/* SECCIÓN MEDIA */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 max-w-5xl mx-auto">
