@@ -11,8 +11,8 @@ const pedir = async (url, opciones = {}) => {
 
 export const getPublicaciones = () => pedir('/api/admin/properties');
 
-export const moderarPublicacion = (id, estado) => pedir(`/api/admin/properties/${id}/estado`, {
+export const moderarPublicacion = ({ _id, updatedAt }, estado) => pedir(`/api/admin/properties/${_id}/estado`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ estado }),
+    body: JSON.stringify({ estado, updatedAt }),
 });

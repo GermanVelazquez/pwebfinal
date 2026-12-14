@@ -43,12 +43,13 @@ export default function PanelAdmin() {
     setPestania(estado);
   };
 
-  const moderar = async (id, estado) => {
+  const moderar = async (publicacion, estado) => {
+    const id = publicacion._id;
     setError('');
     setGuardando(id);
     try {
-      await moderarPublicacion(id, estado);
-      setPublicaciones((lista) => lista.map((p) => (p._id === id ? { ...p, estado } : p)));
+      const { updatedAt } = await moderarPublicacion(publicacion, estado);
+      setPublicaciones((lista) => lista.map((p) => (p._id === id ? { ...p, estado, updatedAt } : p)));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -83,7 +84,7 @@ export default function PanelAdmin() {
         {error && (
           <div className="mb-4 p-4 rounded-xl bg-red-100 text-red-700 flex items-center justify-between gap-4">
             <span>{error}</span>
-            <button onClick={cargar} className="font-semibold underline">Reintentar</button>
+            <button onClick={cargar} className="font-semibold underline">Actualizar</button>
           </div>
         )}
 
@@ -114,7 +115,7 @@ export default function PanelAdmin() {
                 <div className="flex md:flex-col gap-2">
                   {p.estado !== 'activa' && (
                     <button
-                      onClick={() => moderar(p._id, 'activa')}
+                      onClick={() => moderar(p, 'activa')}
                       disabled={guardando === p._id}
                       className="flex-1 px-5 py-2 rounded-full bg-green-600 text-white font-medium hover:bg-green-700 disabled:opacity-50"
                     >
@@ -123,7 +124,7 @@ export default function PanelAdmin() {
                   )}
                   {p.estado !== 'rechazada' && (
                     <button
-                      onClick={() => moderar(p._id, 'rechazada')}
+                      onClick={() => moderar(p, 'rechazada')}
                       disabled={guardando === p._id}
                       className="flex-1 px-5 py-2 rounded-full border border-red-300 text-red-600 font-medium hover:bg-red-50 disabled:opacity-50"
                     >

@@ -104,6 +104,7 @@ const updateProperty = async (req, res) => {
     const { _id, __v, propietarioId, estado, ...cambios } = req.body;
     // Lo editado vuelve a revisión: si no, se podría cambiar todo después de la aprobación
     property.set({ ...cambios, estado: "pendiente" });
+    property.markModified("estado"); // Se guarda aunque la hayan aprobado mientras tanto
 
     res.json(await property.save());
 
